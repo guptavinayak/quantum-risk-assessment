@@ -20,9 +20,13 @@ INTERPRETATIONS = [
      "Expected completion year = current year + elapsed time rounded UP to whole years (e.g. 6 months in 2026 -> "
      "2027, as in worked example 4.6). Bands use margin = planning year - completion year: >=4 -> up to 20; 2-3 -> "
      "21-40; 0-1 -> 41-60; -1 to -2 -> 61-80; < -2 -> 81-100. This reproduces all eight worked examples."),
-    ("Category thresholds",
-     "The Quantum Risk Score is rounded to one decimal before it is compared with 78.0 / 45.0 / 20.0, matching the "
-     "ranges in Table 4 (e.g. 45.0 to 77.9)."),
+    ("Rounding and category thresholds",
+     "Factor scores, contributions and the Quantum Risk Score are rounded half up to one decimal, as the worked "
+     "examples print them (4.2 Remediation 75.25 -> 75.3; 4.4 Severity 73.75 -> 73.8). The rounded QRS is compared "
+     "with 78.0 / 45.0 / 20.0, so the ranges in Table 4 (e.g. 45.0 to 77.9) leave no gaps."),
+    ("Existing exposure (E4) years",
+     "Years on the path are whole years, the current year less the year the path was adopted (Table 16). A "
+     "fractional value in an older saved assessment is rounded down."),
     ("Boundary rule window",
      "'Within two points below a category threshold' is taken as threshold - 2.0 <= score < threshold. A flagged "
      "score with at least one indicator moves up one category only."),
@@ -40,9 +44,8 @@ INTERPRETATIONS = [
      "rounded down."),
     ("Ecosystem indicator",
      "Set when Control of the fix is 80 or above AND the assessor records that an ecosystem body governs the "
-     "specification. Worked examples 4.2 and 4.5 (M1 = 95 and 96, governed by a depository / card schemes) do not "
-     "list it; the app follows the definition in Table 8 and sets it. It only matters through the boundary rule, "
-     "so the categories of those examples are unchanged."),
+     "specification (Table 8). Example 4.2's text lists it, but the summary in Table 40 leaves it out; the app "
+     "follows the example text. It only matters through the boundary rule."),
     ("Application of cryptography (E5) with no purpose recorded",
      "If no purpose is recorded and the unit is not marked symmetric-only / remediated, E5 is treated as Unknown "
      "(100) rather than as 'symmetric only', so an unanswered question can never trigger the application gate."),
@@ -65,24 +68,17 @@ INTERPRETATIONS = [
     ("Control gap (a)",
      "A unit recorded under para 1.3(a) (customer data without cryptography) is referred to cyber risk management "
      "and not scored until cryptography is introduced. Gaps (b) and (c) are recorded and the unit stays in QRA-S."),
-    ("Overrides that do not change the category",
-     "Where an override's minimum is already met, the app records it as applying with the category unchanged. "
-     "For example, 4.1 (Network of dependents 95) and 4.4 (80) meet the shared trust service condition, and 4.2, "
-     "4.3 and 4.6 meet the forgery or harvest exposure conditions; the PDF text says 'no override applies' for "
-     "these, meaning none changes the category. Shared-trust units are also listed as QRA-C candidates."),
-    ("Worked example 4.4",
-     "The PDF summary table shows '78.4, I (boundary rule)' but 78.4 is already in the Category I range, as the "
-     "example's own text says. The app reports Category I by score."),
-    ("Worked example 4.2",
-     "The PDF lists the HNDL indicator, which needs a confidentiality purpose, but records only P4. The example "
-     "data in this app adds P1 (TLS on the client mobile/web channels described under Route) so that the "
-     "indicators match. This does not change the E5 band."),
 ]
 
 
 # ---------------------------------------------------------------------------
 # Data model helpers
 # ---------------------------------------------------------------------------
+def round1(x: float) -> float:
+    """Round half up to one decimal, as the framework's worked examples do (75.25 -> 75.3)."""
+    return math.floor(x * 10 + 0.5 + 1e-9) / 10
+
+
 def band_of(score: float) -> int:
     for i, (lo, hi) in enumerate(BANDS):
         if score <= hi:
@@ -177,15 +173,17 @@ E4_PATHS = ["Internal only", "Partner, vendor or cloud networks", "Public intern
 
 def e4_band(h: dict):
     path = h.get("path", E4_PATHS[2])
-    y = float(h.get("years") or 0)
+    # Table 16 counts whole years: the current year less the year in which the path was adopted
+    y = math.floor(float(h.get("years") or 0))
     if path == E4_PATHS[3]:
         return 4
     if path == E4_PATHS[0] or y < 1:
         return 0
     if path == E4_PATHS[2]:
-        return 4 if y >= 10 else 3 if y >= 3 else 2
-    # partner networks
-    return 3 if y > 10 else 2 if y >= 3 else 1
+        # public internet (Table 16): more than ten years 81-100, four to ten 61-80, one to three 41-60
+        return 4 if y > 10 else 3 if y >= 4 else 2
+    # partner networks (Table 16): more than ten years 61-80, four to ten 41-60, one to three 21-40
+    return 3 if y > 10 else 2 if y >= 4 else 1
 
 
 def e5_band(h: dict):
@@ -354,8 +352,8 @@ def evaluate_unit(unit: dict, weights: dict, current_year: int, planning_year: i
     qrs = 1.0
     for f, x in FACTOR_EXPONENTS.items():
         qrs *= factors[f] ** x
-    q1 = round(qrs + 1e-9, 1)
-    r.update(factors=factors, qrs=qrs, qrs_1dp=q1)
+    q1 = round1(qrs)
+    r.update(factors=factors, factors_1dp={f: round1(v) for f, v in factors.items()}, qrs=qrs, qrs_1dp=q1)
 
     graded_ab = sum(1 for p in PARAM_ORDER if P[p].get("grade") in ("A", "B") and r["params"][p]["band"] is not None)
     r["completeness"] = graded_ab / len(PARAM_ORDER)
@@ -462,9 +460,9 @@ def evaluate_unit(unit: dict, weights: dict, current_year: int, planning_year: i
         r["notes"].append("Timing gate not tested: endurance or remediation time is Unknown / not estimable.")
 
     r["final_category"] = final
-    r["quick_win"] = (r["gate"] is None and round(factors["E"], 1) >= QUICK_WIN["exposure_min"]
-                      and round(factors["S"], 1) >= QUICK_WIN["severity_min"]
-                      and round(factors["M"], 1) <= QUICK_WIN["remediation_max"])
+    r["quick_win"] = (r["gate"] is None and round1(factors["E"]) >= QUICK_WIN["exposure_min"]
+                      and round1(factors["S"]) >= QUICK_WIN["severity_min"]
+                      and round1(factors["M"]) <= QUICK_WIN["remediation_max"])
     if r["quick_win"]:
         r["rules"].append("Quick win: Exposure and Severity 75 or above, Remediation 40 or below; may be remediated "
                           "first without changing its category (para 2.4.5).")

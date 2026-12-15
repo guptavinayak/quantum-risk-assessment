@@ -318,8 +318,8 @@ def helper_inputs(uid, pid, prm, a):
         path = h.get("path", E.E4_PATHS[2])
         h["path"] = c1.selectbox("Path assessed under Route", E.E4_PATHS, index=E.E4_PATHS.index(path),
                                  key=k(uid, pid, "path"))
-        h["years"] = c2.number_input("Years the material has been on this path", 0.0, 60.0,
-                                     float(h.get("years") or 0), 0.5, key=k(uid, pid, "yrs"))
+        h["years"] = c2.number_input("Years on this path (current year less the year the path was adopted)", 0, 60,
+                                     int(h.get("years") or 0), 1, key=k(uid, pid, "yrs"))
         return E.e4_band(h)
     if pid == "E5":
         h["purposes"] = st.multiselect(
@@ -483,7 +483,7 @@ def render_record(r):
                      "Band": BAND_LABELS[p["band"]] if p["band"] is not None else "—",
                      "Score": p["score"], "Grade": GRADES[p["grade"]]["name"].split(":")[0],
                      "Score used": p["effective"], "Standard weight": PARAMETERS[pid]["weight"],
-                     "Profile weight": p["weight"], "Contribution": round(p["contribution"], 1),
+                     "Profile weight": p["weight"], "Contribution": E.round1(p["contribution"]),
                      "Reason": p["reason"] or p["note"]})
     return pd.DataFrame(rows)
 
@@ -586,9 +586,9 @@ def page_units():
             st.warning(r["status"])
         else:
             m = st.columns(6)
-            m[0].metric("Exposure", f"{r['factors']['E']:.1f}")
-            m[1].metric("Remediation", f"{r['factors']['M']:.1f}")
-            m[2].metric("Severity", f"{r['factors']['S']:.1f}")
+            m[0].metric("Exposure", f"{r['factors_1dp']['E']:.1f}")
+            m[1].metric("Remediation", f"{r['factors_1dp']['M']:.1f}")
+            m[2].metric("Severity", f"{r['factors_1dp']['S']:.1f}")
             m[3].metric("Quantum Risk Score", f"{r['qrs_1dp']:.1f}")
             m[4].metric("Completeness", f"{r['completeness'] * 100:.0f}%")
             m[5].markdown(pill(r["final_category"]), unsafe_allow_html=True)
@@ -634,8 +634,8 @@ def register_df(port, units):
             rules.append("Raised to dependents' category")
         rows.append({
             "Order": i, "Unit": r["name"], "Type": u["unit_type"],
-            "Exposure": round(r["factors"]["E"], 1), "Remediation": round(r["factors"]["M"], 1),
-            "Severity": round(r["factors"]["S"], 1), "Quantum Risk Score": r["qrs_1dp"],
+            "Exposure": r["factors_1dp"]["E"], "Remediation": r["factors_1dp"]["M"],
+            "Severity": r["factors_1dp"]["S"], "Quantum Risk Score": r["qrs_1dp"],
             "Score category": E.roman(r["score_category"]), "Final category": E.roman(r["final_category"]),
             "Indicators": ", ".join(r["indicators"]) or "None", "Rules applied": "; ".join(rules) or "—",
             "Quick win": "Yes" if r.get("quick_win") else "",
@@ -660,7 +660,7 @@ def chart(port):
                     symbol=["star" if r.get("quick_win") else "circle" for r in rs],
                     line=dict(width=1, color="#333")),
         hovertext=[f"{r['name']}<br>QRS {r['qrs_1dp']:.1f} · final Category {E.roman(r['final_category'])}"
-                   f"<br>E {r['factors']['E']:.1f} · M {r['factors']['M']:.1f} · S {r['factors']['S']:.1f}"
+                   f"<br>E {r['factors_1dp']['E']:.1f} · M {r['factors_1dp']['M']:.1f} · S {r['factors_1dp']['S']:.1f}"
                    for r in rs], hoverinfo="text"))
     fig.update_layout(height=120 + 45 * max(1, len(rs)), xaxis=dict(range=[0, 100], title="Quantum Risk Score"),
                       yaxis=dict(visible=False, range=[0, len(rs) + 1]), margin=dict(l=10, r=10, t=30, b=40),
@@ -734,7 +734,7 @@ def page_results():
         st.warning(r["status"])
     else:
         st.markdown(pill(r["final_category"]) + f" &nbsp; QRS **{r['qrs_1dp']:.1f}** = "
-                    f"{r['factors']['E']:.1f}^0.4 × {r['factors']['M']:.1f}^0.2 × {r['factors']['S']:.1f}^0.4",
+                    f"{r['factors_1dp']['E']:.1f}^0.4 × {r['factors_1dp']['M']:.1f}^0.2 × {r['factors_1dp']['S']:.1f}^0.4",
                     unsafe_allow_html=True)
         st.dataframe(render_record(r), hide_index=True, width="stretch")
         st.markdown("**Rules applied**")

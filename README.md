@@ -2,6 +2,7 @@
 
 A Streamlit app for running the **Simple Quantum Risk Assessment (QRA-S)** of the
 *Quantum Risk Assessment Framework* (NITI Aayog & DSCI, December 2026) across an institution's estate.
+It follows the December 2026 text, including the redrawn Existing exposure bands (Table 16) and the revised worked examples 4.3 and 4.4.
 
 It is an independent implementation of the published method, not an official tool of NITI Aayog or DSCI.
 
@@ -60,20 +61,21 @@ Helpers derive the band from facts where the criteria are numeric. They are buil
 `tests/test_engine.py` reproduces:
 
 - the illustrative weights for a digital-first, systemic, vendor-heavy bank (para 2.3.5), and checks that every one of the 128 profile combinations stays within the permitted ranges;
-- all eight worked examples in Chapter 4: factor scores, Quantum Risk Score, category, indicators, the boundary rule (4.5), the quick win (4.6) and the timing gate with latest start year 2027 (4.8).
+- all eight worked examples in Chapter 4: factor scores, Quantum Risk Score, category, indicators, overrides, the boundary rule (4.5), the quick win (4.6) and the timing gate with latest start year 2027 (4.8);
+- the Existing exposure bands of Table 16 (one to three, four to ten, and more than ten years).
 
 | Example | E | M | S | QRS | Category |
 |---|---|---|---|---|---|
 | 4.1 Retail internet and mobile banking | 81.9 | 65.1 | 82.1 | 78.3 | I |
-| 4.2 Depository participant | 86.3 | 75.2 | 77.6 | 80.5 | I |
-| 4.3 Life insurance policy administration | 82.5 | 62.8 | 68.1 | 72.3 | II |
-| 4.4 Cooperative bank, hosted core | 85.8 | 74.2 | 73.8* | 78.4 | I |
+| 4.2 Depository participant | 86.3 | 75.3 | 77.6 | 80.5 | I |
+| 4.3 Life insurance policy administration | 84.4 | 62.8 | 68.1 | 73.0 | II |
+| 4.4 Cooperative bank, hosted core | 86.2 | 77.2 | 73.8 | 79.2 | I |
 | 4.5 ATM, POS and card estate | 74.4 | 85.5 | 73.3 | 76.0 | I (boundary rule) |
 | 4.6 Internet-facing ADCs | 78.6 | 19.4 | 79.4 | 59.7 | II, quick win |
 | 4.7 Partner API gateway | 80.5 | 67.3 | 70.1 | 73.5 | II |
 | 4.8 Internal MIS | 18.9 | 19.6 | 7.3 | 13.0 | IV (timing gate) |
 
-\*The exact value is 73.75. The PDF shows 73.7 because it rounds each contribution first. The QRS is the same.
+Every figure matches the December 2026 text exactly, with factor scores and the QRS rounded half up to one decimal as the framework prints them. The tests also check each example's indicators and overrides.
 
 All examples can be loaded from the sidebar, along with a demo portfolio built from 4.1, 4.6, 4.7 and 4.8.
 
@@ -82,21 +84,19 @@ All examples can be loaded from the sidebar, along with a demo portfolio built f
 Where the text left room, the app made the choices below. They are also listed in the app (Overview, then "Interpretations") and in the Excel export.
 
 1. **Lead time completion year** is the current year plus the elapsed time rounded up to whole years. For example, 6 months from 2026 is 2027, as in example 4.6. Margin bands: 4 or more years before Z is up to 20; 2 to 3 years is 21 to 40; 0 to 1 is 41 to 60; 1 to 2 years after Z is 61 to 80; more than 2 years after is 81 to 100.
-2. **Category thresholds** are tested on the QRS rounded to one decimal place.
-3. **Boundary window** is threshold − 2.0 ≤ score < threshold. A unit moves up one category at most.
-4. **TNFL purposes** are P4 and P6, the two that Annexure A marks as trust-now-forge-later. **HNDL purposes** are P1, P3 and P7.
-5. **Indicators, gates, overrides and quick wins** use evidence-adjusted scores (C adds 20, Unknown is 100).
-6. **Timing gate**: if Endurance or Lead time is Unknown, or no date can be estimated, the gate is not applied, because that is the conservative choice. Permanent endurance never passes the gate.
-7. **Ecosystem indicator** is set by the definition in Table 8, although examples 4.2 and 4.5 don't list it. It only matters through the boundary rule, and their categories don't change.
-8. **E5 with no purpose recorded** counts as Unknown (100), so a blank answer can't trigger the application gate.
-9. **Field hardware, shared trust and MII units** pass the application gate only with Grade A evidence for E5 (para 2.4.6).
-10. **Shared trust services** are the four named kinds plus any unit with Network of dependents ≥ 80. Each takes at least Category II and the highest category of its declared dependents, repeated until nothing changes.
-11. **External readiness helper**: stage 3 or 4 with only partial verification is placed in 41 to 60. An unverifiable stage counts as stage 1.
-12. **Z = 2033 run**: the Lead time band is re-derived, and the assessor's score keeps the same position within the new band.
-13. **Overrides that don't change the category** are recorded as applying with the category unchanged. The PDF phrases this as "no override applies", for example in 4.1.
-14. **Example 4.4**: the PDF summary table says "I (boundary rule)", but 78.4 is already in the Category I range, as the example text says.
-15. **Example 4.2**: the PDF lists HNDL but records only P4. The example data adds P1, for TLS on the client channels, so that the indicators match. The E5 band is unchanged.
-16. **Regulator-directed weight adjustments** within permitted ranges are not modelled.
+2. **Rounding**: factor scores, contributions and the QRS are rounded half up to one decimal, as the worked examples print them (4.2 Remediation 75.25 is 75.3). Category thresholds are tested on the rounded QRS.
+3. **Existing exposure years** are whole years: the current year less the year the path was adopted (Table 16).
+4. **Boundary window** is threshold − 2.0 ≤ score < threshold. A unit moves up one category at most.
+5. **TNFL purposes** are P4 and P6, the two that Annexure A marks as trust-now-forge-later. **HNDL purposes** are P1, P3 and P7.
+6. **Indicators, gates, overrides and quick wins** use evidence-adjusted scores (C adds 20, Unknown is 100).
+7. **Timing gate**: if Endurance or Lead time is Unknown, or no date can be estimated, the gate is not applied, because that is the conservative choice. Permanent endurance never passes the gate.
+8. **Ecosystem indicator** is set by the definition in Table 8. Example 4.2's text lists it, though the summary in Table 40 leaves it out; the app follows the example text. It only matters through the boundary rule.
+9. **E5 with no purpose recorded** counts as Unknown (100), so a blank answer can't trigger the application gate.
+10. **Field hardware, shared trust and MII units** pass the application gate only with Grade A evidence for E5 (para 2.4.6).
+11. **Shared trust services** are the four named kinds plus any unit with Network of dependents ≥ 80. Each takes at least Category II and the highest category of its declared dependents, repeated until nothing changes.
+12. **External readiness helper**: stage 3 or 4 with only partial verification is placed in 41 to 60. An unverifiable stage counts as stage 1.
+13. **Z = 2033 run**: the Lead time band is re-derived, and the assessor's score keeps the same position within the new band.
+14. **Regulator-directed weight adjustments** within permitted ranges are not modelled.
 
 QRA-C (the Comprehensive Assessment) has not been issued yet. The app lists QRA-C candidates but does not implement QRA-C.
 

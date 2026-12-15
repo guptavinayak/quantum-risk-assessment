@@ -12,7 +12,8 @@ EXAMPLES = {
         profile=["digital_first", "systemic", "vendor_heavy"],
         scores=[98, 88, 95, 96, 58, 55, 58, 55, 60, 95, 75, 50, 95, 58, 78, 78, 98, 92],
         months=36, years=10, purposes=["P1", "P2"],
-        expected=dict(E=81.9, M=65.1, S=82.1, Q=78.3, cat=1, ind={"HNDL"})),
+        expected=dict(E=81.9, M=65.1, S=82.1, Q=78.3, cat=1, ind={"HNDL"},
+                      ov={"Harvest exposure", "Shared trust service"})),
     "4.2": dict(
         name="Depository participant and electronic delivery instructions",
         description="About 25 lakh demat accounts; delivery instructions signed under the depository's scheme with "
@@ -21,24 +22,27 @@ EXAMPLES = {
         profile=["digital_first", "long_life", "signature"],
         scores=[85, 98, 76, 78, 94, 74, 95, 78, 72, 55, 76, 70, 78, 75, 78, 76, 58, 96],
         months=60, permanent=True, purposes=["P4", "P1"], ecosystem="Depository",
-        expected=dict(E=86.3, M=75.2, S=77.6, Q=80.5, cat=1, ind={"HNDL", "TNFL"})),
+        expected=dict(E=86.3, M=75.3, S=77.6, Q=80.5, cat=1, ind={"HNDL", "TNFL", "Ecosystem"},
+                      ov={"Forgery exposure"})),
     "4.3": dict(
         name="Life insurance policy administration",
         description="About 60 lakh policies with terms up to 40 years on a vendor-supplied system; signed "
-                    "electronic policies; proposal forms with health data; portals on the public internet; "
+                    "electronic policies; proposal forms with health data; portals on the public internet since 2012; "
                     "remediation about 4 years.",
         profile=["long_life", "vendor_heavy", "signature"],
-        scores=[80, 100, 55, 78, 92, 72, 74, 35, 70, 52, 56, 76, 96, 52, 32, 76, 54, 94],
+        scores=[85, 100, 55, 86, 92, 72, 74, 35, 70, 52, 56, 76, 96, 52, 32, 76, 54, 94],
         months=48, years=40, purposes=["P4", "P3"],
-        expected=dict(E=82.5, M=62.8, S=68.1, Q=72.3, cat=2, ind={"HNDL", "TNFL"})),
+        expected=dict(E=84.4, M=62.8, S=68.1, Q=73.0, cat=2, ind={"HNDL", "TNFL"},
+                      ov={"Harvest exposure", "Forgery exposure"})),
     "4.4": dict(
         name="Cooperative bank on a hosted core banking system",
         description="District cooperative bank, about 8 lakh customers, hosted core reached over the public "
-                    "internet through VPN tunnels; provider at stage 0 and unverifiable; remediation about 6 years.",
+                    "internet through VPN tunnels since 2015; provider at stage 0 and unverifiable; remediation about 6 years.",
         profile=["vendor_heavy", "small"],
-        scores=[95, 92, 95, 78, 58, 98, 78, 38, 72, 80, 58, 100, 95, 75, 55, 70, 100, 55],
+        scores=[95, 92, 95, 82, 58, 98, 90, 38, 72, 80, 58, 100, 95, 75, 55, 70, 100, 55],
         months=72, years=12, purposes=["P1"],
-        expected=dict(E=85.8, M=74.2, S=73.7, Q=78.4, cat=1, ind={"HNDL"})),
+        expected=dict(E=86.2, M=77.2, S=73.8, Q=79.2, cat=1, ind={"HNDL"},
+                      ov={"Harvest exposure", "Shared trust service"})),
     "4.5": dict(
         name="ATM, POS and card estate",
         description="About 3 crore cards (5-year validity), 12,000 ATMs, 3 lakh POS terminals; remote key loading, "
@@ -48,7 +52,7 @@ EXAMPLES = {
         scores=[74, 55, 76, 78, 76, 95, 96, 98, 95, 56, 92, 72, 58, 95, 78, 76, 52, 76],
         months=72, years=5, purposes=["P7", "P1"], ecosystem="Card scheme", field_hardware=True,
         reissuance_floor="Card reissuance cycle: 5 years",
-        expected=dict(E=74.4, M=85.5, S=73.3, Q=76.0, cat=1, ind={"Fleet"})),
+        expected=dict(E=74.4, M=85.5, S=73.3, Q=76.0, cat=1, ind={"Fleet", "Ecosystem"}, ov={"Field hardware"})),
     "4.6": dict(
         name="Internet-facing application delivery controllers",
         description="Pair of ADCs terminating all customer TLS; current firmware supports hybrid key exchange, "
@@ -56,7 +60,8 @@ EXAMPLES = {
         profile=["digital_first", "systemic", "vendor_heavy"], unit_type="Network or perimeter transport layer",
         scores=[98, 88, 95, 96, 58, 32, 15, 32, 12, 35, 10, 15, 80, 58, 78, 78, 98, 92],
         months=6, years=10, purposes=["P1"],
-        expected=dict(E=78.6, M=19.4, S=79.4, Q=59.7, cat=2, ind={"HNDL"}, quick_win=True)),
+        expected=dict(E=78.6, M=19.4, S=79.4, Q=59.7, cat=2, ind={"HNDL"}, ov={"Harvest exposure"},
+                      quick_win=True)),
     "4.7": dict(
         name="Partner API gateway",
         description="APIs for about 200 fintech, aggregator and co-lending partners; certificates and signed "
@@ -65,7 +70,7 @@ EXAMPLES = {
         profile=["digital_first", "systemic", "vendor_heavy"],
         scores=[95, 78, 78, 72, 90, 55, 78, 32, 56, 74, 54, 96, 78, 76, 52, 76, 56, 92],
         months=36, years=8, purposes=["P4", "P1"],
-        expected=dict(E=80.5, M=67.3, S=70.1, Q=73.5, cat=2, ind=set())),
+        expected=dict(E=80.5, M=67.3, S=70.1, Q=73.5, cat=2, ind=set(), ov=set())),
     "4.8": dict(
         name="Internal management information system",
         description="Internal dashboards of branch performance in the data centre; staff authentication; data "
@@ -73,7 +78,7 @@ EXAMPLES = {
         profile=["systemic", "vendor_heavy"],
         scores=[10, 15, 12, 8, 30, 35, 30, 10, 28, 5, 12, 25, 10, 5, 8, 6, 10, 5],
         months=12, years=1, purposes=["P2"],
-        expected=dict(E=18.9, M=19.6, S=7.3, Q=13.0, cat=4, ind=set(), gate="Timing gate")),
+        expected=dict(E=18.9, M=19.6, S=7.3, Q=13.0, cat=4, ind=set(), ov=set(), gate="Timing gate")),
 }
 
 

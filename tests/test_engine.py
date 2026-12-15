@@ -1,7 +1,7 @@
 """Checks the engine against the framework's own illustration (para 2.3.5) and the eight worked examples (Ch. 4)."""
 import pytest
 
-from qra.engine import derive_weights, evaluate_portfolio, new_assessment, new_unit
+from qra.engine import E4_PATHS, derive_weights, e4_band, evaluate_portfolio, new_assessment, new_unit
 from qra.examples import EXAMPLES, demo_bank, example_assessment
 
 
@@ -29,13 +29,13 @@ def test_worked_example(key):
     ex = EXAMPLES[key]["expected"]
     res = evaluate_portfolio(example_assessment(key))
     r = next(iter(res["results"].values()))
-    # PDF rounds each contribution to one decimal, so allow 0.15
-    assert r["factors"]["E"] == pytest.approx(ex["E"], abs=0.15)
-    assert r["factors"]["M"] == pytest.approx(ex["M"], abs=0.15)
-    assert r["factors"]["S"] == pytest.approx(ex["S"], abs=0.15)
-    assert r["qrs_1dp"] == pytest.approx(ex["Q"], abs=0.1)
+    # The December 2026 framework prints factor scores and the QRS rounded half up to one decimal
+    for f in "EMS":
+        assert r["factors_1dp"][f] == ex[f], f
+    assert r["qrs_1dp"] == ex["Q"]
     assert r["final_category"] == ex["cat"]
-    assert set(r["indicators"]) - {"Ecosystem"} == ex["ind"]
+    assert set(r["indicators"]) == ex["ind"]
+    assert set(r["overrides"]) == ex["ov"]
     assert r["quick_win"] == ex.get("quick_win", False)
     assert r["gate"] == ex.get("gate")
 
@@ -97,3 +97,15 @@ def test_control_gap_a_excluded():
     a["units"][0]["control_gaps"]["a"] = True
     r = next(iter(evaluate_portfolio(a)["results"].values()))
     assert r["excluded"]
+
+
+def test_existing_exposure_bands_table_16():
+    internet, partner = E4_PATHS[2], E4_PATHS[1]
+    years = (0, 1, 3, 4, 10, 11)
+    assert [e4_band(dict(path=internet, years=y)) for y in years] == [0, 2, 2, 3, 3, 4]
+    assert [e4_band(dict(path=partner, years=y)) for y in years] == [0, 1, 1, 2, 2, 3]
+
+
+def test_half_up_rounding_example_42():
+    r = next(iter(evaluate_portfolio(example_assessment("4.2"))["results"].values()))
+    assert r["factors"]["M"] == pytest.approx(75.25) and r["factors_1dp"]["M"] == 75.3

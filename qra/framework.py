@@ -128,15 +128,16 @@ PARAMETERS = {
         factor="E", name="Existing exposure", para="3.2.4", weight=10, range=(5, 20),
         definition="The period for which the application's protected material has already been available for "
                    "recording on the path assessed under Route. This is exposure that remediation cannot remove; "
-                   "disclosure of historical data should be treated as residual risk.",
+                   "disclosure of historical data should be treated as residual risk. Years are counted as the current year "
+                   "less the year in which the path was adopted.",
         evidence="Year of go-live and year of adoption of the current path.",
         sources="Go-live date; change history of external interfaces",
         criteria=[
             "Under one year on the assessed path, or the path is internal",
             "One to three years on partner networks",
-            "Three to ten years on partner networks, or one to three years on the public internet",
-            "Three to ten years on the public internet, or more than ten years on partner networks",
-            "Ten years or more on the public internet, or archives already held by third parties",
+            "Four to ten years on partner networks, or one to three years on the public internet",
+            "Four to ten years on the public internet, or more than ten years on partner networks",
+            "More than ten years on the public internet, or archives already held by third parties",
         ]),
     "E5": dict(
         factor="E", name="Application of cryptography", para="3.2.5", weight=20, range=(10, 30),
