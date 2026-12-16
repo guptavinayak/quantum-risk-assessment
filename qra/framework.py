@@ -430,7 +430,7 @@ PROFILE_ATTRIBUTES = {
 }
 
 # ---------------------------------------------------------------------------
-# Purposes of public-key cryptography (Annexure A, Table 40)
+# Purposes of public-key cryptography (Annexure A, Table 41)
 # ---------------------------------------------------------------------------
 PURPOSES = {
     "P1": dict(name="Session key establishment", band=2, exposure="Harvest now, decrypt later",
@@ -506,7 +506,7 @@ RECALIBRATION_TRIGGERS = [
     "The planning year changes or a regulator issues its own directions",
 ]
 
-# Annexure B (Table 41)
+# Annexure B (Table 42)
 CONTRACT_CLAUSES = [
     ("Cryptographic inventory", "Delivery of a Cryptography Bill of Materials for the product or interface, updated "
      "with every major release"),
